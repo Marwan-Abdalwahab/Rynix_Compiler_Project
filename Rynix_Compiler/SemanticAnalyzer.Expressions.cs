@@ -74,7 +74,7 @@ namespace Rynix_Compiler
             if (exprNode == null || exprNode.Children.Count == 0)
                 return DataTypes.Error;
 
-            string leftType = EvaluateAddExpr(exprNode.Children[0]);
+            string leftType = EvaluateAddExpr(exprNode.Children[0]); 
 
             if (exprNode.Children.Count > 1)
             {
@@ -146,7 +146,7 @@ namespace Rynix_Compiler
                     else if (opToken.token_type == Token_Class.PlusOp)
                     {
                         if (currentType == DataTypes.String && rightType == DataTypes.String)
-                            currentType = DataTypes.String;
+                            currentType = DataTypes.String;tou
                         else if (IsNumeric(currentType) && IsNumeric(rightType))
                             currentType = (currentType == DataTypes.Float || rightType == DataTypes.Float)
                                 ? DataTypes.Float : DataTypes.Int;
