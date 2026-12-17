@@ -19,15 +19,14 @@ namespace Rynix_Compiler
             if (expectedType == actualType)
                 return true;
 
-            // ينفع نحط Int في Float لكن العكس لأ
             if (expectedType == DataTypes.Float && actualType == DataTypes.Int)
                 return true;
 
-            // Array فاضي [] يقبل يتحط في أي Array<T>
+            
             if (actualType == "Array<Empty>" && expectedType.StartsWith("Array<"))
                 return true;
 
-            // Null مسموح مع الـ Classes والـ Arrays والـ String بس (مش مع الأرقام والـ Bool والـ Char)
+            
             if (actualType == DataTypes.Null)
             {
                 bool isPrimitive = expectedType == DataTypes.Int ||
@@ -53,13 +52,13 @@ namespace Rynix_Compiler
             if (argsNode == null || argsNode.Children.Count == 0 || argsNode.Children[0].Name == "ε")
                 return result;
 
-            var exprList = argsNode.Children[0]; // ExprList -> [0] Expr, [1] Exprs
+            var exprList = argsNode.Children[0];
             if (exprList.Children.Count < 2)
                 return result;
 
             result.Add(exprList.Children[0]);
 
-            var exprs = exprList.Children[1]; // Exprs -> [0] ',', [1] Expr, [2] Exprs | ε
+            var exprs = exprList.Children[1]; 
             while (exprs.Children.Count >= 3 && exprs.Children[0].Name != "ε")
             {
                 result.Add(exprs.Children[1]);
@@ -69,7 +68,7 @@ namespace Rynix_Compiler
             return result;
         }
 
-        // الطبقة 1: المقارنات (==, !=, <, >, <=, >=)
+        
         private string EvaluateExpr(ParseTreeNode exprNode)
         {
             if (exprNode == null || exprNode.Children.Count == 0)
@@ -79,7 +78,7 @@ namespace Rynix_Compiler
 
             if (exprNode.Children.Count > 1)
             {
-                var compareNode = exprNode.Children[1]; // Compare -> [0] RelOp, [1] AddExpr | ε
+                var compareNode = exprNode.Children[1]; 
                 if (compareNode.Children.Count >= 2 && compareNode.Children[0].Name != "ε")
                 {
                     var relOpNode = compareNode.Children[0];
@@ -124,7 +123,7 @@ namespace Rynix_Compiler
             return leftType;
         }
 
-        // الطبقة 2: الجمع والطرح (+, -)
+      
         private string EvaluateAddExpr(ParseTreeNode addExprNode)
         {
             if (addExprNode == null || addExprNode.Children.Count == 0)
@@ -134,7 +133,7 @@ namespace Rynix_Compiler
 
             if (addExprNode.Children.Count > 1)
             {
-                var addNode = addExprNode.Children[1]; // Add -> [0] Op, [1] MulExpr, [2] Add | ε
+                var addNode = addExprNode.Children[1]; 
                 while (addNode.Children.Count >= 3 && addNode.Children[0].Name != "ε")
                 {
                     var opToken = addNode.Children[0].Token;
@@ -157,7 +156,7 @@ namespace Rynix_Compiler
                             currentType = DataTypes.Error;
                         }
                     }
-                    else // MinusOp (-)
+                    else
                     {
                         if (IsNumeric(currentType) && IsNumeric(rightType))
                             currentType = (currentType == DataTypes.Float || rightType == DataTypes.Float)
@@ -178,7 +177,6 @@ namespace Rynix_Compiler
             return currentType;
         }
 
-        // الطبقة 3: الضرب والقسمة وباقي القسمة (*, /, %)
         private string EvaluateMulExpr(ParseTreeNode mulExprNode)
         {
             if (mulExprNode == null || mulExprNode.Children.Count == 0)
@@ -188,7 +186,7 @@ namespace Rynix_Compiler
 
             if (mulExprNode.Children.Count > 1)
             {
-                var mulNode = mulExprNode.Children[1]; // Mul -> [0] Op, [1] UnaryExpr, [2] Mul | ε
+                var mulNode = mulExprNode.Children[1]; 
                 while (mulNode.Children.Count >= 3 && mulNode.Children[0].Name != "ε")
                 {
                     var opToken = mulNode.Children[0].Token;
@@ -208,7 +206,7 @@ namespace Rynix_Compiler
                             currentType = DataTypes.Error;
                         }
                     }
-                    else // * و /
+                    else 
                     {
                         if (IsNumeric(currentType) && IsNumeric(rightType))
                             currentType = (currentType == DataTypes.Float || rightType == DataTypes.Float)
@@ -261,7 +259,6 @@ namespace Rynix_Compiler
             return resultType;
         }
 
-        // صندوق مساعد بيشيل نتيجة تقييم التعبير ومعلوماته عشان الخطوة 4
         private struct EvalResult
         {
             public string Type;
@@ -289,7 +286,6 @@ namespace Rynix_Compiler
             };
         }
 
-        // دالة مساعدة مشتركة: بتدور على اسم متغير أو دالة في الـ SymbolTable
         private EvalResult LookupIdentifier(string name)
         {
             var sym = symbolTable.Lookup(name, currentScope);
@@ -325,7 +321,6 @@ namespace Rynix_Compiler
             };
         }
 
-        // دالة مساعدة مشتركة: بتفحص عدد وأنواع الـ Arguments في نداء الدالة أو الـ Constructor
         private void ValidateArguments(Symbol targetSymbol, List<ParseTreeNode> argNodes, string targetDescription)
         {
             var expectedParams = targetSymbol.ParamTypes ?? new List<string>();
@@ -351,7 +346,6 @@ namespace Rynix_Compiler
             }
         }
 
-        // الطبقة 5: تقييم Primary ثم أي Postfix وراه
         private string EvaluatePostfixExpr(ParseTreeNode postfixExprNode)
         {
             if (postfixExprNode == null || postfixExprNode.Children.Count == 0)
@@ -364,7 +358,6 @@ namespace Rynix_Compiler
                 result = EvaluatePostfixChain(result, postfixExprNode.Children[1]);
             }
 
-            // لو المستخدم كتب اسم دالة كقيمة من غير () زي: var x = add
             if (result.Type != DataTypes.Error && result.Symbol != null && result.Symbol.Kind == SymbolKind.Function)
             {
                 ReportError($"Function '{result.Symbol.Name}' must be called with '()'.");
@@ -376,7 +369,6 @@ namespace Rynix_Compiler
             return result.Type;
         }
 
-        // الطبقة 6: القيم الأساسية (Literals, Identifier, (Expr), ArrayLit, NewObj, input())
         private EvalResult EvaluatePrimary(ParseTreeNode primaryNode)
         {
             if (primaryNode == null || primaryNode.Children.Count == 0)
@@ -385,17 +377,16 @@ namespace Rynix_Compiler
             var first = primaryNode.Children[0];
             EvalResult result;
 
-            // 1. مصفوفة [1, 2, 3]
             if (first.Name == "ArrayLit")
             {
                 result = EvalResult.Value(EvaluateArrayLit(first));
             }
-            // 2. كائن جديد new ClassName(...)
+           
             else if (first.Name == "NewObj")
             {
                 result = EvalResult.Value(EvaluateNewObj(first));
             }
-            // 3. Token مباشر
+           
             else if (first.Token != null)
             {
                 switch (first.Token.token_type)
@@ -445,7 +436,6 @@ namespace Rynix_Compiler
             return result;
         }
 
-        // تقييم المصفوفة الحرفية [a, b, c]
         private string EvaluateArrayLit(ParseTreeNode arrayLitNode)
         {
             if (arrayLitNode.Children.Count < 2)
@@ -485,15 +475,15 @@ namespace Rynix_Compiler
                 }
                 else if (elementType == DataTypes.Int && t == DataTypes.Float)
                 {
-                    elementType = DataTypes.Float; // ترقية [1, 2.5] إلى Array<Float>
+                    elementType = DataTypes.Float; 
                 }
                 else if (elementType == DataTypes.Null && AreTypesCompatible(t, DataTypes.Null))
                 {
-                    elementType = t; // [null, "hi"] -> Array<String>
+                    elementType = t; 
                 }
                 else if (elementType == "Array<Empty>" && t.StartsWith("Array<"))
                 {
-                    elementType = t; // [[], [1]] -> Array<Array<Int>>
+                    elementType = t; 
                 }
                 else if (!AreTypesCompatible(elementType, t))
                 {
@@ -513,7 +503,7 @@ namespace Rynix_Compiler
             return arrayType;
         }
 
-        // تقييم إنشاء كائن جديد: new ClassName(args)
+       
         private string EvaluateNewObj(ParseTreeNode newObjNode)
         {
             if (newObjNode.Children.Count < 4 || newObjNode.Children[1].Token == null)
@@ -546,7 +536,7 @@ namespace Rynix_Compiler
             return className;
         }
 
-        // المرور على سلسلة Postfix: نداء دالة (...) أو فهرس [i] أو عضو .member
+       
         private EvalResult EvaluatePostfixChain(EvalResult current, ParseTreeNode? postfixNode)
         {
             while (postfixNode != null && postfixNode.Children.Count > 0 && postfixNode.Children[0].Name != "ε")
@@ -555,7 +545,6 @@ namespace Rynix_Compiler
                 if (firstToken == null)
                     break;
 
-                // الحالة 1: نداء دالة أو Method -> (Args)
                 if (firstToken.token_type == Token_Class.L_Paren)
                 {
                     var args = postfixNode.Children.Count > 1
@@ -587,7 +576,7 @@ namespace Rynix_Compiler
                         };
                     }
                 }
-                // الحالة 2: فهرسة مصفوفة -> [Expr]
+                
                 else if (firstToken.token_type == Token_Class.L_Bracket)
                 {
                     string indexType = postfixNode.Children.Count > 1
@@ -631,7 +620,7 @@ namespace Rynix_Compiler
                         current = EvalResult.Error();
                     }
                 }
-                // الحالة 3: وصول لعضو جوه كلاس -> .member
+             
                 else if (firstToken.token_type == Token_Class.Dot)
                 {
                     if (postfixNode.Children.Count < 2 || postfixNode.Children[1].Token == null)
@@ -693,27 +682,27 @@ namespace Rynix_Compiler
 
             return current;
         }
-        // تحليل جمل التعديل (Assignment) أو نداء الدوال (Call)
+       
         private void AnalyzeAssignOrCall(ParseTreeNode node)
         {
             if (node == null || node.Children.Count < 3 || node.Children[0].Token == null)
                 return;
 
-            // 1. نبدأ بالاسم الأول في السطر
+         
             string identName = node.Children[0].Token.lex;
             EvalResult target = LookupIdentifier(identName);
             node.Children[0].DataType = target.Type;
 
-            // 2. نكمل عليه أي Postfix (زي () أو [i] أو .member)
+         
             target = EvaluatePostfixChain(target, node.Children[1]);
 
-            // 3. نشوف هل فيه "=" بعدهم ولا لأ (Assign -> [0] '=', [1] Expr | ε)
+           
             var assignNode = node.Children[2];
             bool hasAssignment = assignNode.Children.Count >= 2 && assignNode.Children[0].Name != "ε";
 
             if (hasAssignment)
             {
-                // نقيم اليمين في كل الأحوال عشان نلقط أي أخطاء جواه كمان
+         
                 string rhsType = EvaluateExpr(assignNode.Children[1]);
 
                 if (target.Type == DataTypes.Error)
@@ -749,7 +738,7 @@ namespace Rynix_Compiler
             }
             else
             {
-                // مفيش "="، يبقى لازم السطر يكون انتهى بنداء دالة ()
+
                 if (target.Type == DataTypes.Error)
                 {
                     node.DataType = DataTypes.Error;
@@ -770,6 +759,6 @@ namespace Rynix_Compiler
                 node.DataType = target.Type;
             }
         }
-        //private string EvaluatePostfixExpr(ParseTreeNode postfixExprNode) => DataTypes.Int;
+    
     }
 }
